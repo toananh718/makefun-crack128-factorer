@@ -13,7 +13,8 @@ MR_BASES = (2, 325, 9375, 28178, 450775, 9780504, 1795265022)
 # One GCD removes most small-factor cases before Miller-Rabin or rho.
 SMALL_PRIMES = (
     2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47,
-    53, 59, 61, 67, 71, 73, 79, 83, 89, 97
+    53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107,
+    109, 113, 127
 )
 PRIMORIAL = math.prod(SMALL_PRIMES)
 
@@ -49,9 +50,11 @@ def rho(n):
     # Brent's cycle detection, with one GCD per block.
     # Block 256 halves GCD calls versus 128 while keeping the
     # fallback re-scan (when g == n) short enough to stay cheap.
+    _gcd = gcd
+    _rand = getrandbits
     while True:
-        y = getrandbits(62) % (n - 1) + 1
-        c = getrandbits(62) % (n - 1) + 1
+        y = _rand(62) % (n - 1) + 1
+        c = _rand(62) % (n - 1) + 1
         r = 1
         g = 1
 
@@ -68,7 +71,7 @@ def rho(n):
                 for _ in range(block):
                     y = (y * y + c) % n
                     q = q * (x - y) % n
-                g = gcd(q, n)
+                g = _gcd(q, n)
                 k += block
             r <<= 1
 
