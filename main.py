@@ -1,4 +1,4 @@
-import sys
+# Crack 128 big numbers: primorial gcd, deterministic Miller-Rabin, Brent rho.
 import os
 import math
 from random import Random
@@ -47,6 +47,8 @@ def is_prime(n):
 
 def rho(n):
     # Brent's cycle detection, with one GCD per block.
+    # Block 256 halves GCD calls versus 128 while keeping the
+    # fallback re-scan (when g == n) short enough to stay cheap.
     while True:
         y = getrandbits(62) % (n - 1) + 1
         c = getrandbits(62) % (n - 1) + 1
@@ -62,7 +64,7 @@ def rho(n):
             while k < r and g == 1:
                 ys = y
                 q = 1
-                block = min(128, r - k)
+                block = min(256, r - k)
                 for _ in range(block):
                     y = (y * y + c) % n
                     q = q * (x - y) % n
@@ -133,7 +135,7 @@ def main():
     input_dir = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
     output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
 
-    filename = os.listdir(input_dir)[0]
+    filename = next(name for name in os.listdir(input_dir) if name.endswith(".in"))
     input_path = os.path.join(input_dir, filename)
     output_path = os.path.join(output_dir, filename[:-3] + ".out")
 
